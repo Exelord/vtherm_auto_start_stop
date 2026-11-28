@@ -190,6 +190,26 @@ If your thermostats already used the built-in auto start/stop:
 - Removing the plugin does **not** silently re-enable the old core feature —
   re-enable it through Versatile Thermostat if you want it back.
 
+## 🧩 Works without the dashboard
+
+This plugin is **not tied to VTherm Dashboard**. It runs fully on its own:
+
+- The five controls (enable switch, stop mode, level, minimum duration, error
+  threshold) are ordinary entities of the thermostat's device. You can drive
+  them from the entity cards, the service calls, automations or scripts,
+  exactly like any other entity.
+- When VTherm Dashboard is **not** installed, the plugin simply contributes no
+  configuration card and no summary widget. Nothing is missing and no error is
+  logged: the entities keep working on their own.
+- The dashboard brings **added comfort**, not a requirement: its thermostat menu
+  gains a section grouping the five controls for immediate editing, and its
+  thermostat overview gains a summary widget (detection state, accumulated error
+  against its threshold, last switch age, derived level).
+
+If you install VTherm Dashboard **after** the plugin, reload the plugin (or
+restart Home Assistant) so it registers its card and widget: the registration
+happens once, at startup, and is not refreshed on the fly.
+
 ## ❓ Frequently asked questions
 
 **I disabled the feature on a thermostat — why do the controls and attributes

@@ -206,6 +206,28 @@ Si vos thermostats utilisaient déjà l'auto start/stop intégré :
   fonctionnalité du core — réactivez-la via Versatile Thermostat si vous la
   voulez de retour.
 
+## 🧩 Fonctionne sans le dashboard
+
+Ce plugin n'est **pas lié à VTherm Dashboard**. Il fonctionne entièrement seul :
+
+- Les cinq contrôles (interrupteur d'activation, mode d'arrêt, niveau, durée
+  minimale, seuil d'erreur) sont des entités ordinaires de l'appareil du
+  thermostat. Vous pouvez les piloter depuis les cartes d'entité, les appels de
+  service, les automatisations ou les scripts, comme n'importe quelle entité.
+- Quand VTherm Dashboard n'est **pas** installé, le plugin ne contribue
+  simplement ni carte de configuration ni widget de synthèse. Rien ne manque et
+  aucune erreur n'est journalisée : les entités continuent de fonctionner
+  seules.
+- Le dashboard apporte un **confort supplémentaire**, pas une obligation : le
+  menu du thermostat gagne une section qui regroupe les cinq contrôles pour une
+  édition immédiate, et la vue d'ensemble du thermostat gagne un widget de
+  synthèse (état de détection, erreur accumulée face au seuil, âge du dernier
+  basculement, niveau dérivé).
+
+Si vous installez VTherm Dashboard **après** le plugin, rechargez le plugin (ou
+redémarrez Home Assistant) pour qu'il enregistre sa carte et son widget :
+l'enregistrement a lieu une fois, au démarrage, et n'est pas rafraîchi à chaud.
+
 ## ❓ Questions fréquentes
 
 **J'ai désactivé la fonctionnalité sur un thermostat — pourquoi les contrôles

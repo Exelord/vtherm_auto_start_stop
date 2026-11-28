@@ -14,6 +14,7 @@ part of the public contract with the core:
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal
 
 # ---------------------------------------------------------------------------
@@ -23,6 +24,20 @@ from typing import Literal
 DOMAIN = "vtherm_auto_start_stop"
 
 VT_DOMAIN = "versatile_thermostat"
+
+#: Domain of the optional VTherm Dashboard. It is an ``after_dependencies``
+#: entry, never a required dependency: the plugin works without it.
+DASHBOARD_DOMAIN = "vtherm_dashboard"
+
+#: URL under which the built UI module is served. The dashboard imports the
+#: module from here, so the path is owned by the plugin.
+STATIC_URL = f"/{DOMAIN}_static"
+
+#: Folder where ``npm run build`` in ``ui/`` writes the module.
+WWW_DIR = Path(__file__).parent / "www"
+
+#: Versions of the dashboard the UI plugin supports.
+DASHBOARD_VERSION = ">=0.1,<1.0"
 
 #: Stable name under which the plugin registers its feature manager. The core
 #: resolves this name through ``auto_start_stop_manager`` so the arbitration
