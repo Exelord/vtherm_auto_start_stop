@@ -1,16 +1,16 @@
 {
     "domain": "vtherm_auto_start_stop",
     "name": "VTherm Auto Start/Stop",
+    "after_dependencies": [
+        "http",
+        "vtherm_dashboard"
+    ],
     "codeowners": [
         "@jmcollin78"
     ],
     "config_flow": true,
     "dependencies": [
         "versatile_thermostat"
-    ],
-    "after_dependencies": [
-        "http",
-        "vtherm_dashboard"
     ],
     "documentation": "https://github.com/jmcollin78/vtherm_auto_start_stop",
     "integration_type": "service",
