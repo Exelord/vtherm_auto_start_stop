@@ -14,6 +14,20 @@ jobs:
         steps:
             - uses: "actions/checkout@v5"
 
+            - name: "Set up Node"
+              uses: "actions/setup-node@v4"
+              with:
+                  node-version: "24"
+                  cache: "npm"
+                  cache-dependency-path: "ui/package-lock.json"
+
+            # Rebuild the dashboard plugin so the release never ships a stale bundle.
+            - name: "Build dashboard plugin"
+              working-directory: ui
+              run: |
+                  npm ci
+                  npm run build
+
             - name: "Set version number"
               run: |
                   yq -i -o json '.version="${{ github.event.release.tag_name }}"' \

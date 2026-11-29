@@ -32,3 +32,40 @@ jobs:
                   python-version: "3.13"
             - run: python3 -m pip install "black>=24.0,<25.0"
             - run: black --line-length 88 .
+
+    ui:
+        runs-on: "ubuntu-latest"
+        name: Build dashboard plugin
+        steps:
+            - uses: "actions/checkout@v5"
+
+            - name: Set up Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "24"
+                  cache: "npm"
+                  cache-dependency-path: "ui/package-lock.json"
+
+            - name: Install dependencies
+              working-directory: ui
+              run: npm ci
+
+            - name: Typecheck
+              working-directory: ui
+              run: npm run typecheck
+
+            - name: Run UI tests
+              working-directory: ui
+              run: npm test
+
+            - name: Build plugin
+              working-directory: ui
+              run: npm run build
+
+            - name: Check committed bundle is up to date
+              run: |
+                  if ! git diff --exit-code \
+                      -- custom_components/vtherm_auto_start_stop/www; then
+                      echo "::error::Le bundle committé (custom_components/vtherm_auto_start_stop/www) est obsolète : relancer 'npm run build' depuis ui/ et commiter le résultat."
+                      exit 1
+                  fi
