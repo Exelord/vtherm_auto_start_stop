@@ -211,14 +211,25 @@ rien casser. Aucune contribution `remove:` ni `replace:` n'est émise.
 `ui/` devient une racine de build autonome (pas un workspace npm, le dépôt n'en a
 pas) : Vite en mode lib, entrée `ui/src/main.ts`, sortie
 `custom_components/vtherm_auto_start_stop/www/vtherm-auto-start-stop.js`, format
-ES, `@vtherm/dashboard-sdk` laissé externe. Le `?v=` du `js_url` assure le
-cache-busting, et `StaticPathConfig(..., cache_headers=False)` évite que le
-navigateur serve un ancien bundle.
+ES, `@vtherm/dashboard-sdk` **empaqueté dans le bundle**. Le `?v=` du `js_url`
+assure le cache-busting, et `StaticPathConfig(..., cache_headers=False)` évite que
+le navigateur serve un ancien bundle.
 
-*Alternatives écartées.* Servir depuis un CDN : le module doit être local, le
-résolveur du dashboard rejette une `js_url` non locale hors mode développement.
-Un bundle à la demande au démarrage : ajouterait une dépendance Node à
-l'exécution de Home Assistant.
+*Le SDK est empaqueté, pas externe.* Aucune import map n'existe dans la page : ni
+le dashboard (`www/vtherm-dashboard.js` ne contient aucune occurrence de
+`dashboard-sdk`) ni Home Assistant n'en déclarent une. Un spécificateur nu laissé
+externe serait donc irrésolvable par le navigateur ; `import()` rejetterait et le
+chargeur du dashboard marquerait le plugin `failed` / `import_failed`, sans aucune
+erreur côté serveur — le plugin resterait enregistré mais invisible. Le SDK ne
+porte aucun état : il type la définition et lit `globalThis.VThermUiPluginRegistry`
+au moment de `registerUiPlugin`, registre que le dashboard installe avant tout
+import. L'empaqueter ne peut donc pas diverger du dashboard.
+
+*Alternatives écartées.* Laisser le SDK externe en comptant sur une import map :
+il faudrait que le dashboard en injecte une, ce qu'il ne fait pas. Servir depuis un
+CDN : le module doit être local, le résolveur du dashboard rejette une `js_url` non
+locale hors mode développement. Un bundle à la demande au démarrage : ajouterait
+une dépendance Node à l'exécution de Home Assistant.
 
 ## Risks / Trade-offs
 

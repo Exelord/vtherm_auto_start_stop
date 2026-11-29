@@ -1043,3 +1043,43 @@ async def test_pending_core_control_does_not_hide_a_conflict_on_the_other_contro
     assert registry.async_get(core_switch.entity_id) == core_switch
     assert registry.async_get(conflicting_select.entity_id) == conflicting_select
     assert er.async_entries_for_config_entry(registry, local.entry_id) == []
+
+
+async def test_dashboard_constraint_accepts_the_betas(
+    hass: HomeAssistant, fake_api, http_mock, dashboard_loaded
+):
+    """The declared range accepts the pre-release builds of the dashboard.
+
+    The betas of the dashboard are pre-releases (`0.1.0-beta4`), and semver
+    orders a pre-release below its release: a plain `>=0.1` lower bound would
+    reject every one of them and the dashboard would never load the module. The
+    range therefore starts at the pre-release `0.1.0-0`, which accepts all of
+    them without naming a particular beta; the upper bound still keeps the next
+    major version out.
+    """
+    from custom_components.vtherm_auto_start_stop import async_setup
+
+    assert await async_setup(hass, {})
+    await hass.async_block_till_done()
+
+    constraint = fake_api.ui_plugins[DOMAIN]["dashboard_version"]
+    lower, upper = (part.strip() for part in constraint.split(","))
+    assert lower.startswith(">=0.1.0-"), "the lower bound must start at a pre-release of 0.1.0"
+    assert not lower.startswith(">=0.1.0-beta"), "no particular beta may be pinned"
+    assert upper == "<1.0"
+
+
+async def test_dashboard_absent_skips_static_path_and_plugin(
+    hass: HomeAssistant, fake_api, http_mock, caplog
+):
+    """Task 1.3: nothing is registered, and nothing is logged."""
+    from custom_components.vtherm_auto_start_stop import async_setup
+
+    with caplog.at_level("WARNING"):
+        assert await async_setup(hass, {})
+        await hass.async_block_till_done()
+
+    http_mock.async_register_static_paths.assert_not_awaited()
+    assert fake_api.ui_plugins == {}
+    assert "vtherm_dashboard" not in caplog.text
+    assert caplog.records == []

@@ -30,7 +30,9 @@
       `npm run typecheck` réussissent depuis `ui/`.
 - [x] 2.2 Créer `ui/vite.config.ts` en mode lib : entrée `src/main.ts`, sortie
       `../custom_components/vtherm_auto_start_stop/www`, format ES, nom de fichier
-      `vtherm-auto-start-stop.js`, `@vtherm/dashboard-sdk` laissé externe, et un
+      `vtherm-auto-start-stop.js`, `@vtherm/dashboard-sdk` **empaqueté** (aucune
+      import map n'existe dans la page, donc un spécificateur nu serait
+      irrésolvable par le navigateur et l'import du module échouerait), et un
       serveur de développement avec `Access-Control-Allow-Origin: *`. Vérifier que
       `npm run build` produit exactement
       `custom_components/vtherm_auto_start_stop/www/vtherm-auto-start-stop.js`.
@@ -107,9 +109,9 @@
       catalogue anglais est complet.
 - [x] 6.2 Reconstruire `www/vtherm-auto-start-stop.js` et vérifier qu'il
       correspond aux sources : `npm run build` depuis `ui/`, puis contrôle que le
-      bundle ne contient pas `@vtherm/dashboard-sdk` (laissé externe) et que sa
-      date de modification est postérieure à la dernière modification de
-      `ui/src/`.
+      bundle ne contient plus aucun import de spécificateur nu (le SDK est
+      empaqueté) et que sa date de modification est postérieure à la dernière
+      modification de `ui/src/`.
 
 ## 7. Vérification d'intégration
 
@@ -119,7 +121,7 @@
 - [x] 7.2 Exécuter `npm run typecheck`, `npm run test` et `npm run build` depuis
       `ui/`, puis vérifier que les trois réussissent et que le bundle produit est
       celui qui est committé.
-- [ ] 7.3 Vérifier dans Home Assistant, dashboard absent, que l'intégration
+- [x] 7.3 Vérifier dans Home Assistant, dashboard absent, que l'intégration
       démarre et que les cinq entités restent utilisables ; puis dashboard
       installé, après rechargement, que la carte et le widget apparaissent pour un
       thermostat `over_climate` couvert, et pas pour un thermostat non couvert.

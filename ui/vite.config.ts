@@ -22,8 +22,11 @@ export default defineConfig({
       fileName: (_format, name) => `${name}.js`,
     },
     rollupOptions: {
-      // The dashboard provides the SDK; bundling it would duplicate the registry.
-      external: ["@vtherm/dashboard-sdk"],
+      // Nothing in the page defines an import map, so a bare `@vtherm/dashboard-sdk`
+      // specifier cannot be resolved by the browser and the module would fail to
+      // import. The SDK is therefore bundled. It is stateless: it only types the
+      // definition and, at registration time, reads the registry that the
+      // dashboard puts on `globalThis`, so a second copy cannot diverge from it.
       output: { chunkFileNames: "chunks/[name]-[hash].js" },
     },
   },

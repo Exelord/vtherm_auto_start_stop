@@ -37,7 +37,13 @@ STATIC_URL = f"/{DOMAIN}_static"
 WWW_DIR = Path(__file__).parent / "www"
 
 #: Versions of the dashboard the UI plugin supports.
-DASHBOARD_VERSION = ">=0.1,<1.0"
+#:
+#: The lower bound starts at the pre-release ``0.1.0-0`` rather than at ``0.1``:
+#: semver orders a pre-release below its release, so ``>=0.1`` would reject every
+#: ``0.1.0-betaN`` build of the dashboard, which is what the betas are. Naming
+#: ``0.1.0-0`` accepts all of them, and any later ``0.1.x`` or ``0.x`` release,
+#: without pinning one beta. The upper bound keeps the next major version out.
+DASHBOARD_VERSION = ">=0.1.0-0,<1.0"
 
 #: Stable name under which the plugin registers its feature manager. The core
 #: resolves this name through ``auto_start_stop_manager`` so the arbitration
