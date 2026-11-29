@@ -119,10 +119,8 @@ export class AutoStartStopWidget extends LitElement {
   static override styles = css`
     :host {
       display: block;
-      color: var(--primary-text-color);
-    }
-    ha-card {
       padding: 12px;
+      color: var(--primary-text-color);
     }
     .header {
       display: flex;
@@ -174,25 +172,26 @@ export class AutoStartStopWidget extends LitElement {
     }
     const unknown = t("widget.unknown");
     const age = lastSwitchAgeMinutes(summary.lastSwitch);
+    // The dashboard already frames every widget contribution in a card that
+    // carries the background, border and radius, so this element draws only its
+    // content: a second card here would show a frame within a frame.
     return html`
-      <ha-card>
-        <div class="header">
-          <span>${t("widget.title")}</span>
-          <span>${summary.stopDetected ? t("widget.state.on") : t("widget.state.off")}</span>
-        </div>
-        <div class="row">
-          <span>${t("widget.error")}</span>
-          <span class="value">${formatError(summary, unknown)}</span>
-        </div>
-        <div class="row">
-          <span>${t("widget.last_switch")}</span>
-          <span class="value">${age === undefined ? t("widget.never") : `${age} min`}</span>
-        </div>
-        <div class="row">
-          <span>${t("widget.level")}</span>
-          <span class="value">${levelLabel(summary.level, unknown)}</span>
-        </div>
-      </ha-card>
+      <div class="header">
+        <span>${t("widget.title")}</span>
+        <span>${summary.stopDetected ? t("widget.state.on") : t("widget.state.off")}</span>
+      </div>
+      <div class="row">
+        <span>${t("widget.error")}</span>
+        <span class="value">${formatError(summary, unknown)}</span>
+      </div>
+      <div class="row">
+        <span>${t("widget.last_switch")}</span>
+        <span class="value">${age === undefined ? t("widget.never") : `${age} min`}</span>
+      </div>
+      <div class="row">
+        <span>${t("widget.level")}</span>
+        <span class="value">${levelLabel(summary.level, unknown)}</span>
+      </div>
     `;
   }
 }

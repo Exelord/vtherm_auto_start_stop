@@ -80,7 +80,29 @@ export class AutoStartStopConfigCard extends LitElement {
   static override styles = css`
     :host {
       display: block;
+      padding: 16px;
       color: var(--primary-text-color);
+    }
+    /* The card uses the width of the page, up to a width that stays readable. */
+    ha-card {
+      display: block;
+      max-width: 1240px;
+    }
+    .card-content {
+      padding: 0 16px 16px;
+    }
+    /* fallback: the card of the section when ha-card is not defined. */
+    .card {
+      max-width: 1240px;
+      padding: 16px;
+      background-color: var(--card-background-color);
+      border: 1px solid var(--divider-color);
+      border-radius: var(--ha-card-border-radius, 12px);
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 500;
     }
     .row {
       display: block;
@@ -154,13 +176,36 @@ export class AutoStartStopConfigCard extends LitElement {
     if (!covered(hass, this.thermostatId)) {
       return html`<p class="uncovered">${t("config.uncovered")}</p>`;
     }
-    return html`
+    return this._renderCard(hass);
+  }
+
+  /**
+   * Draw the card of the section, at parity with the native tabs of the
+   * dashboard.
+   *
+   * The dashboard renders a `thermostat_config` contribution bare and, because
+   * this contribution declares `save_actions: "component"`, draws neither a
+   * frame nor a footer under it. The frame and the title are therefore ours.
+   * `ha-card` renders the title itself in its `header`; the plain fallback has
+   * to draw it, since `.header` belongs to that component.
+   */
+  private _renderCard(hass: Hass): TemplateResult {
+    const body = html`
       <p class="helper">${t("config.help")}</p>
       ${this._renderEnable(hass)}
       ${this._renderSelect(hass, KEY_STOP_MODE, STOP_MODES, STOP_MODE_LABEL_KEYS)}
       ${this._renderSelect(hass, KEY_LEVEL, LEVELS, LEVEL_LABEL_KEYS)}
       ${this._renderNumber(hass, KEY_DT_MIN, DT_MIN_FIELD)}
       ${this._renderNumber(hass, KEY_ERROR_THRESHOLD, ERROR_THRESHOLD_FIELD)}
+    `;
+    const title = t("contribution.config.title");
+    if (customElements.get("ha-card") === undefined) {
+      return html`<div class="card"><h2>${title}</h2>${body}</div>`;
+    }
+    return html`
+      <ha-card .header=${title}>
+        <div class="card-content">${body}</div>
+      </ha-card>
     `;
   }
 
