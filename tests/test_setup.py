@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, call
 
 import pytest
@@ -24,11 +25,14 @@ from custom_components.vtherm_auto_start_stop.const import (
     CONF_VTHERM_UNIQUE_ID,
     DATA_FACTORY_REGISTERED,
     DOMAIN,
+    DASHBOARD_DOMAIN,
+    DASHBOARD_VERSION,
     ENTITY_ENABLE_SUFFIX,
     ENTITY_STOP_MODE_SUFFIX,
     LEVEL_FAST,
     LEVEL_SLOW,
     MANAGER_NAME,
+    STATIC_URL,
     STOP_MODE_OFF,
     STOP_MODE_DRY,
     STOP_MODE_FAN_ONLY,
@@ -62,6 +66,7 @@ class FakeAPI:
         self.managers: dict = {}
         self.register_calls = 0
         self.unregister_calls = 0
+        self.ui_plugins: dict = {}
 
     def get_feature_manager(self, name: str):
         return self.managers.get(name)
@@ -73,6 +78,13 @@ class FakeAPI:
     def unregister_feature_manager(self, name: str) -> None:
         self.unregister_calls += 1
         self.managers.pop(name, None)
+
+    def register_ui_plugin(self, plugin_id, js_url, dashboard_version, **kwargs) -> None:
+        self.ui_plugins[plugin_id] = {
+            "js_url": js_url,
+            "dashboard_version": dashboard_version,
+            "kwargs": kwargs,
+        }
 
 
 @pytest.fixture
@@ -120,6 +132,62 @@ def test_unregister_removes_the_factory(hass: HomeAssistant, fake_api):
     assert fake_api.unregister_calls == 1
     assert MANAGER_NAME not in fake_api.managers
     assert hass.data[DOMAIN][DATA_FACTORY_REGISTERED] is False
+
+
+@pytest.fixture
+def http_mock(hass, monkeypatch):
+    """Give ``hass.http`` a recording ``async_register_static_paths``."""
+    http = SimpleNamespace(
+        async_register_static_paths=AsyncMock(return_value=None),
+    )
+    monkeypatch.setattr(hass, "http", http, raising=False)
+    return http
+
+
+@pytest.fixture
+def dashboard_loaded(hass):
+    """Pretend the dashboard is loaded, as Home Assistant would report it."""
+    hass.config.components.add(DASHBOARD_DOMAIN)
+    return None
+
+
+async def test_dashboard_present_registers_static_path_and_plugin(
+    hass: HomeAssistant, fake_api, http_mock, dashboard_loaded
+):
+    """Task 1.3: both happen when the dashboard is loaded, silently."""
+    from custom_components.vtherm_auto_start_stop import async_setup
+
+    assert await async_setup(hass, {})
+    await hass.async_block_till_done()
+
+    http_mock.async_register_static_paths.assert_awaited_once()
+    paths = http_mock.async_register_static_paths.call_args.args[0]
+    assert len(paths) == 1
+    assert paths[0].url_path == STATIC_URL
+    assert paths[0].cache_headers is False
+
+    assert DOMAIN in fake_api.ui_plugins
+    declaration = fake_api.ui_plugins[DOMAIN]
+    assert declaration["js_url"].startswith(f"{STATIC_URL}/")
+    assert f"?v=" in declaration["js_url"]
+    assert declaration["dashboard_version"] == DASHBOARD_VERSION
+    assert declaration["kwargs"]["load_after"] == [MANAGER_NAME]
+
+
+async def test_dashboard_absent_skips_static_path_and_plugin(
+    hass: HomeAssistant, fake_api, http_mock, caplog
+):
+    """Task 1.3: nothing is registered, and nothing is logged."""
+    from custom_components.vtherm_auto_start_stop import async_setup
+
+    with caplog.at_level("WARNING"):
+        assert await async_setup(hass, {})
+        await hass.async_block_till_done()
+
+    http_mock.async_register_static_paths.assert_not_awaited()
+    assert fake_api.ui_plugins == {}
+    assert "vtherm_dashboard" not in caplog.text
+    assert caplog.records == []
 
 
 async def test_integration_loads(hass: HomeAssistant, fake_api):
@@ -975,3 +1043,43 @@ async def test_pending_core_control_does_not_hide_a_conflict_on_the_other_contro
     assert registry.async_get(core_switch.entity_id) == core_switch
     assert registry.async_get(conflicting_select.entity_id) == conflicting_select
     assert er.async_entries_for_config_entry(registry, local.entry_id) == []
+
+
+async def test_dashboard_constraint_accepts_the_betas(
+    hass: HomeAssistant, fake_api, http_mock, dashboard_loaded
+):
+    """The declared range accepts the pre-release builds of the dashboard.
+
+    The betas of the dashboard are pre-releases (`0.1.0-beta4`), and semver
+    orders a pre-release below its release: a plain `>=0.1` lower bound would
+    reject every one of them and the dashboard would never load the module. The
+    range therefore starts at the pre-release `0.1.0-0`, which accepts all of
+    them without naming a particular beta; the upper bound still keeps the next
+    major version out.
+    """
+    from custom_components.vtherm_auto_start_stop import async_setup
+
+    assert await async_setup(hass, {})
+    await hass.async_block_till_done()
+
+    constraint = fake_api.ui_plugins[DOMAIN]["dashboard_version"]
+    lower, upper = (part.strip() for part in constraint.split(","))
+    assert lower.startswith(">=0.1.0-"), "the lower bound must start at a pre-release of 0.1.0"
+    assert not lower.startswith(">=0.1.0-beta"), "no particular beta may be pinned"
+    assert upper == "<1.0"
+
+
+async def test_dashboard_absent_skips_static_path_and_plugin(
+    hass: HomeAssistant, fake_api, http_mock, caplog
+):
+    """Task 1.3: nothing is registered, and nothing is logged."""
+    from custom_components.vtherm_auto_start_stop import async_setup
+
+    with caplog.at_level("WARNING"):
+        assert await async_setup(hass, {})
+        await hass.async_block_till_done()
+
+    http_mock.async_register_static_paths.assert_not_awaited()
+    assert fake_api.ui_plugins == {}
+    assert "vtherm_dashboard" not in caplog.text
+    assert caplog.records == []

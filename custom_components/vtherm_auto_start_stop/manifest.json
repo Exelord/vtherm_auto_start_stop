@@ -1,6 +1,10 @@
 {
     "domain": "vtherm_auto_start_stop",
     "name": "VTherm Auto Start/Stop",
+    "after_dependencies": [
+        "http",
+        "vtherm_dashboard"
+    ],
     "codeowners": [
         "@jmcollin78"
     ],
@@ -15,5 +19,5 @@
     "requirements": [
         "vtherm_api>=0.13.1"
     ],
-    "version": "0.2.0"
+    "version": "1.0.0"
 }

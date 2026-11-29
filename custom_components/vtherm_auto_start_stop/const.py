@@ -14,6 +14,7 @@ part of the public contract with the core:
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal
 
 # ---------------------------------------------------------------------------
@@ -23,6 +24,26 @@ from typing import Literal
 DOMAIN = "vtherm_auto_start_stop"
 
 VT_DOMAIN = "versatile_thermostat"
+
+#: Domain of the optional VTherm Dashboard. It is an ``after_dependencies``
+#: entry, never a required dependency: the plugin works without it.
+DASHBOARD_DOMAIN = "vtherm_dashboard"
+
+#: URL under which the built UI module is served. The dashboard imports the
+#: module from here, so the path is owned by the plugin.
+STATIC_URL = f"/{DOMAIN}_static"
+
+#: Folder where ``npm run build`` in ``ui/`` writes the module.
+WWW_DIR = Path(__file__).parent / "www"
+
+#: Versions of the dashboard the UI plugin supports.
+#:
+#: The lower bound starts at the pre-release ``0.1.0-0`` rather than at ``0.1``:
+#: semver orders a pre-release below its release, so ``>=0.1`` would reject every
+#: ``0.1.0-betaN`` build of the dashboard, which is what the betas are. Naming
+#: ``0.1.0-0`` accepts all of them, and any later ``0.1.x`` or ``0.x`` release,
+#: without pinning one beta. The upper bound keeps the next major version out.
+DASHBOARD_VERSION = ">=0.1.0-0,<1.0"
 
 #: Stable name under which the plugin registers its feature manager. The core
 #: resolves this name through ``auto_start_stop_manager`` so the arbitration
