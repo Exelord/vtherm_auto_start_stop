@@ -9,6 +9,7 @@
         "versatile_thermostat"
     ],
     "after_dependencies": [
+        "http",
         "vtherm_dashboard"
     ],
     "documentation": "https://github.com/jmcollin78/vtherm_auto_start_stop",
@@ -18,5 +19,5 @@
     "requirements": [
         "vtherm_api>=0.13.1"
     ],
-    "version": "0.3.0"
+    "version": "1.0.0"
 }
